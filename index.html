@@ -1,0 +1,2262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Game Edukasi: Perbandingan Trigonometri pada Segitiga Siku-Siku - Mrs. Nida</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS, RESET & SYSTEM FONTS (100% SELF-CONTAINED)
+    ========================================================================= */
+    :root {
+      --sky-top: #26b4ff;
+      --sky-mid: #74d7ff;
+      --sky-bot: #d6f5ff;
+      --grass-light: #8ce038;
+      --grass-mid: #58b81e;
+      --grass-dark: #2c7a12;
+      --wood-light: #e59a4c;
+      --wood-mid: #c57427;
+      --wood-dark: #6b350f;
+      --wood-border: #4a2106;
+      --gold-light: #ffe066;
+      --gold-mid: #ffb703;
+      --gold-dark: #e85d04;
+      --blue-title: #0077b6;
+      --blue-bright: #00b4d8;
+      --green-btn: #38b000;
+      --green-btn-dark: #1d6b00;
+      --red-btn: #ef233c;
+      --red-btn-dark: #9b0014;
+      --cream-card: #fffdf5;
+      --ink-dark: #2b1808;
+      --font-display: 'Trebuchet MS', 'Comic Sans MS', 'Segoe UI Rounded', system-ui, -apple-system, sans-serif;
+      --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #14361d;
+      font-family: var(--font-body);
+      color: var(--ink-dark);
+      touch-action: manipulation;
+    }
+
+    /* =========================================================================
+       2. 16:9 ADAPTIVE STAGE CONTAINER (INTERACTIVE WHITEBOARD / TABLET / PC)
+    ========================================================================= */
+    #viewport-wrapper {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #265c2e 0%, #0f2914 100%);
+      padding: 0;
+    }
+
+    #app-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 177.78vh;
+      max-height: 56.25vw;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 52%, var(--sky-bot) 75%);
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      border-radius: 14px;
+    }
+
+    @media (max-aspect-ratio: 4/3) {
+      #app-stage {
+        max-width: 100vw;
+        max-height: 100vh;
+        border-radius: 0;
+      }
+    }
+
+    /* Latar Alam Vektor SVG Penuh */
+    #scenery-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Awan Melayang */
+    .cloud-float {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 999px;
+      z-index: 1;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 6px rgba(0, 80, 140, 0.12));
+      animation: driftCloud linear infinite;
+    }
+    .cloud-float::before, .cloud-float::after {
+      content: '';
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+    .cloud-float::before { width: 52%; height: 145%; top: -55%; left: 16%; }
+    .cloud-float::after { width: 42%; height: 120%; top: -40%; right: 16%; }
+
+    @keyframes driftCloud {
+      from { transform: translateX(-220px); }
+      to { transform: translateX(1850px); }
+    }
+
+    /* =========================================================================
+       3. SYSTEM LAYAR & KOMPONEN TOMBOL KAYU / EMAS 3D
+    ========================================================================= */
+    .screen {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      flex-direction: column;
+      padding: clamp(8px, 1.4vw, 20px);
+    }
+    .screen.active {
+      display: flex;
+      animation: fadeScaleIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes fadeScaleIn {
+      from { opacity: 0; transform: scale(0.98); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .font-display {
+      font-family: var(--font-display);
+      font-weight: 900;
+      letter-spacing: 0.3px;
+    }
+
+    /* Tombol Bergaya Kartun 3D Touch-Friendly */
+    .btn-3d {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font-display);
+      font-weight: 900;
+      border-radius: 999px;
+      border: 3.5px solid var(--wood-border);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+      text-decoration: none;
+      line-height: 1.1;
+      min-height: 46px;
+    }
+    .btn-3d:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+    }
+    .btn-3d:active {
+      transform: translateY(4px) !important;
+      box-shadow: 0 1px 0 var(--wood-border) !important;
+    }
+
+    .btn-orange {
+      background: linear-gradient(180deg, #ffbe0b 0%, #fb5607 100%);
+      color: #ffffff;
+      text-shadow: 0 2px 0 #7f2700, 0 0 8px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 6px 0 #7f2700, 0 10px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-wood {
+      background: linear-gradient(180deg, #e89f54 0%, #b5651d 100%);
+      color: #fff8eb;
+      text-shadow: 0 2px 0 #4a2106;
+      box-shadow: 0 5px 0 #4a2106, 0 8px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #70e000 0%, #38b000 100%);
+      color: #ffffff;
+      text-shadow: 0 2px 0 #184e00;
+      box-shadow: 0 5px 0 #184e00, 0 8px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #48cae4 0%, #0077b6 100%);
+      color: #ffffff;
+      text-shadow: 0 2px 0 #023e8a;
+      box-shadow: 0 5px 0 #023e8a, 0 8px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-red {
+      background: linear-gradient(180deg, #ff5964 0%, #d90429 100%);
+      color: #ffffff;
+      text-shadow: 0 2px 0 #6b0013;
+      box-shadow: 0 5px 0 #6b0013, 0 8px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Papan Kayu Judul & Panel */
+    .wood-panel {
+      background: linear-gradient(180deg, #e59849 0%, #c87528 50%, #ad5d17 100%);
+      border: 4px solid var(--wood-border);
+      border-radius: 24px;
+      box-shadow: 0 8px 0 var(--wood-border), 0 14px 28px rgba(0, 0, 0, 0.35), inset 0 3px 0 rgba(255, 240, 200, 0.5);
+      position: relative;
+    }
+
+    .cream-board {
+      background: linear-gradient(180deg, #fffef9 0%, #fef5dc 100%);
+      border: 4px solid var(--wood-border);
+      border-radius: 22px;
+      box-shadow: 0 7px 0 var(--wood-border), 0 12px 24px rgba(0, 0, 0, 0.22);
+    }
+
+    /* =========================================================================
+       4. HALAMAN 1: HALAMAN DEPAN & LOGIN (MRS. NIDA THEME)
+    ========================================================================= */
+    .front-layout {
+      display: grid;
+      grid-template-columns: 33% 43% 24%;
+      align-items: end;
+      width: 100%;
+      height: 100%;
+      gap: 6px;
+    }
+
+    .front-col-left {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      position: relative;
+    }
+
+    .front-col-center {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: clamp(8px, 1.2vh, 14px);
+      padding-bottom: clamp(6px, 1.2vh, 16px);
+    }
+
+    .front-col-right {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: clamp(6px, 1vh, 14px) 0;
+    }
+
+    .title-stroke-blue {
+      font-family: var(--font-display);
+      font-weight: 900;
+      color: #0088ff;
+      -webkit-text-stroke: 2.5px #ffffff;
+      paint-order: stroke fill;
+      text-shadow: 0 4px 0 #003d7a, 0 7px 14px rgba(0, 0, 0, 0.4);
+      line-height: 1.05;
+    }
+
+    .login-card-box {
+      width: 100%;
+      background: rgba(255, 252, 240, 0.96);
+      border: 4px solid var(--wood-border);
+      border-radius: 22px;
+      padding: clamp(10px, 1.4vw, 16px);
+      box-shadow: 0 8px 0 var(--wood-border), 0 14px 26px rgba(0, 0, 0, 0.35);
+    }
+
+    .input-field {
+      width: 100%;
+      padding: clamp(8px, 1.1vh, 12px) 14px;
+      border: 3px solid #8c4a19;
+      border-radius: 14px;
+      background: #ffffff;
+      font-family: var(--font-body);
+      font-size: clamp(14px, 1.35vw, 18px);
+      font-weight: 800;
+      color: var(--ink-dark);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-field:focus {
+      border-color: #ff8800;
+      box-shadow: 0 0 0 4px rgba(255, 170, 0, 0.35);
+    }
+
+    @keyframes gentleBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .mascot-bounce {
+      animation: gentleBounce 2.8s ease-in-out infinite;
+    }
+
+    /* =========================================================================
+       5. HALAMAN 2: DASHBOARD MENU UTAMA
+    ========================================================================= */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(10px, 1.5vw, 18px);
+      width: 100%;
+      max-width: 780px;
+    }
+
+    /* =========================================================================
+       6. MODUL MODAL (CP-TP, PETUNJUK, MATERI, PENGEMBANG)
+    ========================================================================= */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      background: rgba(20, 35, 15, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(10px, 2vw, 24px);
+    }
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeScaleIn 0.25s ease;
+    }
+
+    .modal-window {
+      width: 100%;
+      max-width: 960px;
+      max-height: 92%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-body-scroll {
+      overflow-y: auto;
+      padding: clamp(12px, 1.8vw, 22px);
+      flex: 1;
+    }
+
+    /* =========================================================================
+       7. HALAMAN 3: GAME ARENA 16:9 (8 RONDE KINESTETIK)
+    ========================================================================= */
+    .hud-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(180deg, #fffdf7 0%, #fcedc5 100%);
+      border: 3.5px solid var(--wood-border);
+      border-radius: 18px;
+      padding: 6px 14px;
+      box-shadow: 0 5px 0 var(--wood-border);
+      flex-shrink: 0;
+    }
+
+    .progress-track {
+      width: clamp(90px, 14vw, 200px);
+      height: 16px;
+      background: #e2c999;
+      border: 2.5px solid var(--wood-border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 12.5%;
+      background: linear-gradient(90deg, #ffbe0b, #38b000);
+      transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .arena-workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      margin-top: 8px;
+      padding: clamp(10px, 1.4vw, 18px);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Drag & Drop Elements */
+    .drag-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(10px, 1.2vh, 14px) clamp(14px, 1.8vw, 24px);
+      background: linear-gradient(180deg, #ffe066 0%, #f7b801 100%);
+      border: 3.5px solid var(--wood-border);
+      border-radius: 16px;
+      font-family: var(--font-display);
+      font-size: clamp(15px, 1.5vw, 21px);
+      font-weight: 900;
+      color: var(--ink-dark);
+      box-shadow: 0 5px 0 var(--wood-border), 0 6px 12px rgba(0,0,0,0.2);
+      cursor: grab;
+      touch-action: none;
+      transition: transform 0.15s, box-shadow 0.15s;
+      min-width: 110px;
+      min-height: 50px;
+    }
+    .drag-chip:hover {
+      transform: scale(1.04);
+    }
+    .drag-chip.selected-tap {
+      outline: 4px solid #0077b6;
+      background: linear-gradient(180deg, #90e0ef 0%, #48cae4 100%);
+      transform: scale(1.06);
+    }
+    .drag-chip.used {
+      opacity: 0.32;
+      pointer-events: none;
+      transform: scale(0.92);
+    }
+
+    .drop-zone {
+      min-width: clamp(135px, 15vw, 195px);
+      min-height: clamp(50px, 6.2vh, 66px);
+      background: rgba(255, 255, 255, 0.92);
+      border: 3.5px dashed #0077b6;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      font-family: var(--font-display);
+      font-size: clamp(14px, 1.4vw, 19px);
+      font-weight: 900;
+      color: #0077b6;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .drop-zone.drag-over {
+      background: #caf0f8;
+      border-style: solid;
+      transform: scale(1.05);
+      box-shadow: 0 0 0 4px rgba(0, 180, 216, 0.35);
+    }
+    .drop-zone.filled-correct {
+      background: linear-gradient(180deg, #b7efc5 0%, #6ede8a 100%);
+      border: 3.5px solid #155d27;
+      color: #0b3d17;
+      box-shadow: 0 4px 0 #155d27;
+    }
+
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-7px); }
+      80% { transform: translateX(7px); }
+    }
+    .shake-anim {
+      animation: shakeError 0.4s ease;
+      border-color: #d90429 !important;
+      background-color: #ffe5ec !important;
+    }
+
+    /* Banner Umpan Balik Pedagogis */
+    .feedback-toast {
+      border-radius: 16px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: clamp(13px, 1.3vw, 17px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 3px solid var(--wood-border);
+    }
+    .feedback-info {
+      background: #fff3cd;
+      color: #664d03;
+    }
+    .feedback-error {
+      background: #ffdde1;
+      color: #800f2f;
+      border-color: #a4133c;
+    }
+    .feedback-success {
+      background: #d8f3dc;
+      color: #1b4332;
+      border-color: #2d6a4f;
+    }
+
+    /* =========================================================================
+       8. RONDE 5: LINE MATCHING & RONDE 8: MAZE LABIRIN
+    ========================================================================= */
+    .match-node {
+      padding: clamp(10px, 1.4vh, 16px) clamp(14px, 2vw, 24px);
+      background: #ffffff;
+      border: 3.5px solid var(--wood-border);
+      border-radius: 16px;
+      font-family: var(--font-display);
+      font-size: clamp(16px, 1.6vw, 22px);
+      font-weight: 900;
+      box-shadow: 0 4px 0 var(--wood-border);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s, background 0.15s;
+      min-height: 54px;
+    }
+    .match-node.active-node {
+      background: #90e0ef;
+      border-color: #0077b6;
+      transform: scale(1.04);
+    }
+    .match-node.matched-node {
+      background: #b7efc5;
+      border-color: #1b4332;
+      color: #081c15;
+      pointer-events: none;
+    }
+    .anchor-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ff9f1c;
+      border: 3px solid var(--wood-border);
+      flex-shrink: 0;
+    }
+
+    /* Maze Grid & D-Pad */
+    .maze-board {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-template-rows: repeat(5, 1fr);
+      gap: 4px;
+      background: #3d230d;
+      padding: 6px;
+      border-radius: 16px;
+      border: 4px solid var(--wood-border);
+      aspect-ratio: 7 / 5;
+      height: 100%;
+      max-height: 310px;
+    }
+    .maze-cell {
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(16px, 2vw, 26px);
+      font-weight: 900;
+      position: relative;
+    }
+    .cell-wall {
+      background: linear-gradient(135deg, #2d6a4f, #1b4332);
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.18);
+    }
+    .cell-path {
+      background: #fefae0;
+    }
+    .cell-gate {
+      background: #ffd166;
+      border: 2.5px dashed #d90429;
+    }
+    .cell-gate.unlocked {
+      background: #b7efc5;
+      border: 2.5px solid #2d6a4f;
+    }
+    .cell-finish {
+      background: linear-gradient(135deg, #ffbe0b, #fb5607);
+      color: #fff;
+    }
+
+    .dpad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 56px);
+      grid-template-rows: repeat(3, 56px);
+      gap: 6px;
+    }
+    .dpad-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      border: 3.5px solid var(--wood-border);
+      background: linear-gradient(180deg, #ffbe0b, #fb8500);
+      color: #fff;
+      font-size: 24px;
+      font-weight: 900;
+      box-shadow: 0 4px 0 var(--wood-border);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dpad-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--wood-border);
+    }
+
+    /* Tabel Sudut Istimewa */
+    .trig-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: clamp(13px, 1.3vw, 17px);
+      text-align: center;
+    }
+    .trig-table th, .trig-table td {
+      border: 2.5px solid var(--wood-border);
+      padding: 8px 10px;
+      font-weight: 800;
+    }
+    .trig-table th {
+      background: #f4a261;
+      color: #2b1808;
+    }
+    .trig-table tr:nth-child(even) td {
+      background: #fff8e7;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Responsive Adjustments untuk Layar Sempit / HP Portrait */
+    @media (max-width: 768px) {
+      .front-layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr auto;
+        overflow-y: auto;
+      }
+      .front-col-left { display: none; }
+      .front-col-right { flex-direction: row; height: auto; padding: 4px 0; }
+      .menu-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport-wrapper">
+    <div id="app-stage">
+      <!-- =====================================================================
+           LATAR BELAKANG ALAM CERIA & MATAHARI TERSENYUM (SVG VEKTOR)
+      ====================================================================== -->
+      <svg id="scenery-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#69b3d6"/>
+            <stop offset="100%" stop-color="#458eb5"/>
+          </linearGradient>
+          <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#9be15d"/>
+            <stop offset="100%" stop-color="#48b832"/>
+          </linearGradient>
+          <linearGradient id="hillFront" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#7cd938"/>
+            <stop offset="100%" stop-color="#2c8c19"/>
+          </linearGradient>
+          <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fff3b0" stop-opacity="0.95"/>
+            <stop offset="65%" stop-color="#ffd166" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#ffd166" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <!-- Matahari Tersenyum di Kanan Atas -->
+        <circle cx="1475" cy="115" r="135" fill="url(#sunGlow)"/>
+        <g transform="translate(1475, 115)">
+          <circle r="68" fill="#ffbe0b" stroke="#e85d04" stroke-width="5"/>
+          <circle r="54" fill="#ffd60a"/>
+          <!-- Mata & Senyum Matahari -->
+          <path d="M -26 -8 Q -18 -20 -10 -8" fill="none" stroke="#5c2d06" stroke-width="5" stroke-linecap="round"/>
+          <path d="M 10 -8 Q 18 -20 26 -8" fill="none" stroke="#5c2d06" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="-30" cy="6" rx="8" ry="5" fill="#ff758f" opacity="0.75"/>
+          <ellipse cx="30" cy="6" rx="8" ry="5" fill="#ff758f" opacity="0.75"/>
+          <path d="M -16 12 Q 0 30 16 12 Z" fill="#d90429" stroke="#5c2d06" stroke-width="3"/>
+        </g>
+
+        <!-- Pegunungan Biru & Danau -->
+        <path d="M0,620 L260,440 L520,600 L860,420 L1180,580 L1460,410 L1600,500 L1600,900 L0,900 Z" fill="url(#hillFar)" opacity="0.75"/>
+        <ellipse cx="820" cy="635" rx="460" ry="38" fill="#4cc9f0" opacity="0.85"/>
+
+        <!-- Bukit Hijau Tengah & Pagar Kayu -->
+        <path d="M0,630 Q420,540 850,630 T1600,600 L1600,900 L0,900 Z" fill="url(#hillMid)"/>
+        <g stroke="#7f4f24" stroke-width="7" stroke-linecap="round">
+          <line x1="560" y1="628" x2="1050" y2="628"/>
+          <line x1="560" y1="652" x2="1050" y2="652"/>
+          <line x1="600" y1="605" x2="600" y2="672"/>
+          <line x1="700" y1="605" x2="700" y2="672"/>
+          <line x1="800" y1="605" x2="800" y2="672"/>
+          <line x1="900" y1="605" x2="900" y2="672"/>
+          <line x1="1000" y1="605" x2="1000" y2="672"/>
+        </g>
+
+        <!-- Padang Rumput Depan -->
+        <path d="M0,700 Q500,645 1020,715 T1600,680 L1600,900 L0,900 Z" fill="url(#hillFront)"/>
+
+        <!-- Pohon Rindang Kiri -->
+        <rect x="24" y="250" width="54" height="470" rx="14" fill="#7f4f24" stroke="#4a2106" stroke-width="5"/>
+        <circle cx="45" cy="210" r="130" fill="#38b000" stroke="#1d5c00" stroke-width="5"/>
+        <circle cx="135" cy="255" r="95" fill="#55a630" stroke="#1d5c00" stroke-width="5"/>
+        <circle cx="-10" cy="300" r="95" fill="#70e000" stroke="#1d5c00" stroke-width="5"/>
+
+        <!-- Semak & Bunga Warna-Warni -->
+        <g transform="translate(80, 760)">
+          <circle cx="0" cy="0" r="14" fill="#ffbe0b"/><circle cx="-13" cy="-8" r="9" fill="#fff"/><circle cx="13" cy="-8" r="9" fill="#fff"/><circle cx="-11" cy="10" r="9" fill="#fff"/><circle cx="11" cy="10" r="9" fill="#fff"/>
+        </g>
+        <g transform="translate(175, 815)">
+          <circle cx="0" cy="0" r="12" fill="#fff"/><circle cx="-11" cy="-6" r="8" fill="#ff595e"/><circle cx="11" cy="-6" r="8" fill="#ff595e"/><circle cx="0" cy="11" r="8" fill="#ff595e"/>
+        </g>
+        <g transform="translate(1330, 810)">
+          <circle cx="0" cy="0" r="13" fill="#ffbe0b"/><circle cx="-12" cy="-7" r="8" fill="#fff"/><circle cx="12" cy="-7" r="8" fill="#fff"/><circle cx="0" cy="11" r="8" fill="#fff"/>
+        </g>
+      </svg>
+
+      <!-- Awan Bergerak -->
+      <div class="cloud-float" style="width:140px; height:44px; top:6%; animation-duration: 42s; animation-delay: -6s;"></div>
+      <div class="cloud-float" style="width:175px; height:52px; top:14%; animation-duration: 56s; animation-delay: -28s;"></div>
+
+      <canvas id="confetti-canvas"></canvas>
+
+      <!-- =====================================================================
+           SCREEN 1: HALAMAN DEPAN & LOGIN IDENTITAS (MRS. NIDA)
+      ====================================================================== -->
+      <section id="screen-login" class="screen active">
+        <div class="front-layout">
+          <!-- KOLOM KIRI: Gelembung Teks & Ilustrasi Vektor Mrs. Nida -->
+          <div class="front-col-left">
+            <!-- Gelembung Awan "Belajar Matematika Jadi Lebih Seru!" -->
+            <div style="background:#fff; border:4px solid #4a2106; border-radius:36px; padding:10px 18px; box-shadow:0 6px 0 #4a2106; margin-bottom:4px; text-align:center; z-index:3;">
+              <div class="font-display" style="font-size:clamp(13px, 1.35vw, 19px); color:#1b4332; line-height:1.2;">
+                Belajar Matematika<br/>Jadi Lebih Seru!
+              </div>
+            </div>
+
+            <!-- Karakter Kartun Mrs. Nida (Guru Berhijab Kuning & Buku Matematika) -->
+            <svg viewBox="0 0 360 470" style="width:94%; max-width:345px; height:auto; overflow:visible; z-index:2;">
+              <!-- Badan Jas Guru Cokelat -->
+              <path d="M95,265 Q180,245 265,265 L292,430 L68,430 Z" fill="#c69c6d" stroke="#4a2106" stroke-width="5" stroke-linejoin="round"/>
+              <!-- Kerah Jas & Kancing -->
+              <polygon points="150,260 180,320 165,255" fill="#a47544" stroke="#4a2106" stroke-width="3.5"/>
+              <polygon points="210,260 180,320 195,255" fill="#a47544" stroke="#4a2106" stroke-width="3.5"/>
+              <circle cx="180" cy="340" r="6" fill="#4a2106"/>
+              <circle cx="180" cy="375" r="6" fill="#4a2106"/>
+              <!-- Name Tag Mrs. Nida di Dada -->
+              <rect x="196" y="294" width="66" height="22" rx="5" fill="#3b2313" stroke="#ffd166" stroke-width="2"/>
+              <text x="229" y="309" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="bold" font-size="11">Mrs. Nida</text>
+
+              <!-- Tangan Kanan Melambai ke Papan Judul -->
+              <path d="M258,280 Q305,265 322,225 L344,232 Q325,295 265,310 Z" fill="#c69c6d" stroke="#4a2106" stroke-width="5"/>
+              <ellipse cx="336" cy="222" rx="16" ry="13" fill="#ffcdb2" stroke="#4a2106" stroke-width="4"/>
+
+              <!-- Hijab Kuning Cerah -->
+              <path d="M90,145 C90,55 270,55 270,145 C275,215 245,272 180,275 C115,272 85,215 90,145 Z" fill="#ffd60a" stroke="#4a2106" stroke-width="5"/>
+              <path d="M102,155 Q180,250 258,155" fill="none" stroke="#e09f00" stroke-width="4"/>
+              <!-- Bros Bunga Putih -->
+              <circle cx="152" cy="245" r="12" fill="#ffffff" stroke="#4a2106" stroke-width="3"/>
+              <circle cx="152" cy="245" r="5" fill="#ffbe0b"/>
+
+              <!-- Wajah Ramah -->
+              <ellipse cx="180" cy="158" rx="64" ry="66" fill="#ffe0cc" stroke="#4a2106" stroke-width="4.5"/>
+              <!-- Mata Besar Berbinar -->
+              <ellipse cx="155" cy="152" rx="12" ry="15" fill="#2b1808"/>
+              <circle cx="151" cy="146" r="4.5" fill="#ffffff"/>
+              <ellipse cx="205" cy="152" rx="12" ry="15" fill="#2b1808"/>
+              <circle cx="201" cy="146" r="4.5" fill="#ffffff"/>
+              <!-- Alis & Pipi Merona -->
+              <path d="M140,130 Q155,122 168,130" fill="none" stroke="#4a2106" stroke-width="4" stroke-linecap="round"/>
+              <path d="M192,130 Q205,122 220,130" fill="none" stroke="#4a2106" stroke-width="4" stroke-linecap="round"/>
+              <ellipse cx="138" cy="172" rx="10" ry="6" fill="#ff8fa3" opacity="0.7"/>
+              <ellipse cx="222" cy="172" rx="10" ry="6" fill="#ff8fa3" opacity="0.7"/>
+              <!-- Senyum Ceria -->
+              <path d="M164,182 Q180,204 196,182 Z" fill="#e63946" stroke="#4a2106" stroke-width="3.5"/>
+
+              <!-- Buku Matematika Biru di Pelukan -->
+              <g transform="translate(105, 315) rotate(8)">
+                <rect x="0" y="0" width="96" height="114" rx="10" fill="#023e8a" stroke="#4a2106" stroke-width="4.5"/>
+                <rect x="10" y="6" width="80" height="102" rx="6" fill="#0077b6"/>
+                <text x="50" y="34" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="900" font-size="13">Matematika</text>
+                <!-- Ikon Segitiga Siku-Siku di Sampul Buku -->
+                <polygon points="30,86 30,52 72,86" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round"/>
+                <polyline points="30,78 38,78 38,86" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+              </g>
+              <!-- Tangan Kiri Memegang Buku -->
+              <ellipse cx="176" cy="390" rx="18" ry="13" fill="#ffcdb2" stroke="#4a2106" stroke-width="4"/>
+
+              <!-- Papan Nama Kayu "Mrs. Nida ♥" -->
+              <g transform="translate(55, 412)">
+                <rect x="0" y="0" width="250" height="50" rx="16" fill="#e59849" stroke="#4a2106" stroke-width="5"/>
+                <text x="125" y="34" text-anchor="middle" fill="#3b1a04" font-family="Trebuchet MS, sans-serif" font-weight="900" font-size="27">Mrs. Nida ♥</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- KOLOM TENGAH: Papan Judul Kayu & Form Login Identitas Siswa -->
+          <div class="front-col-center">
+            <!-- Papan Kayu Judul Game -->
+            <div class="wood-panel" style="width:100%; padding:clamp(10px, 1.4vw, 18px); text-align:center;">
+              <!-- Badge Cokelat "Game Edukasi" -->
+              <div style="display:inline-block; background:#6b350f; border:3.5px solid #3d1b04; border-radius:999px; padding:4px 20px; margin-bottom:6px; box-shadow:0 3px 0 #3d1b04;">
+                <span class="font-display" style="color:#fff8eb; font-size:clamp(14px, 1.5vw, 21px);">
+                  ✨ Game Edukasi ✨
+                </span>
+              </div>
+
+              <!-- Judul Utama Biru Bertepi Putih -->
+              <h1 class="title-stroke-blue" style="font-size:clamp(24px, 3.2vw, 46px); margin:2px 0 8px;">
+                Perbandingan<br/>Trigonometri
+              </h1>
+
+              <!-- Sub-papan Krem "pada Segitiga Siku-Siku" -->
+              <div style="background:#fef3c7; border:3px solid #6b350f; border-radius:999px; padding:5px 18px; display:inline-block;">
+                <span class="font-display" style="color:#4a2106; font-size:clamp(14px, 1.45vw, 21px);">
+                  pada Segitiga Siku-Siku
+                </span>
+              </div>
+            </div>
+
+            <!-- Form Login Identitas Siswa -->
+            <form id="login-form" class="login-card-box" onsubmit="handleLogin(event)">
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:10px;">
+                <div>
+                  <label for="input-nama" class="font-display" style="display:block; font-size:clamp(12px, 1.1vw, 15px); color:#4a2106; margin-bottom:4px;">
+                    👤 NAMA LENGKAP SISWA
+                  </label>
+                  <input id="input-nama" type="text" class="input-field" placeholder="Ketik nama lengkap..." required maxlength="40" />
+                </div>
+                <div>
+                  <label for="input-kelas" class="font-display" style="display:block; font-size:clamp(12px, 1.1vw, 15px); color:#4a2106; margin-bottom:4px;">
+                    🏫 KELAS / NO. ABSEN
+                  </label>
+                  <input id="input-kelas" type="text" class="input-field" placeholder="Contoh: X.1 / 07" required maxlength="25" />
+                </div>
+              </div>
+
+              <button type="submit" class="btn-3d btn-orange" style="width:100%; padding:clamp(10px, 1.3vh, 15px); font-size:clamp(18px, 1.9vw, 26px);">
+                <span>▶</span> MASUK KE GAME
+              </button>
+
+              <div style="text-align:center; margin-top:8px; font-size:clamp(11px, 1vw, 13px); font-weight:800; color:#5c3114;">
+                Pengembang: <strong>Arnida Marsuki, S.Pd., M.Pd.</strong> • SMAN 13 Pangkajene dan Kepulauan
+              </div>
+            </form>
+          </div>
+
+          <!-- KOLOM KANAN: Tombol Suara, Papan Tulis Segitiga ABC & Maskot Penggaris -->
+          <div class="front-col-right">
+            <!-- Baris Kontrol Atas -->
+            <div style="width:100%; display:flex; justify-content:flex-end; padding-right:6px;">
+              <button type="button" onclick="AudioFX.toggleMute()" class="btn-3d btn-wood audio-toggle-btn" style="padding:8px 16px; font-size:16px;">
+                <span class="audio-icon">🔊</span> <span>Suara</span>
+              </button>
+            </div>
+
+            <!-- Papan Tulis Hijau Segitiga ABC & Sudut Theta -->
+            <div style="background:#265c3b; border:6px solid #a45a24; border-radius:16px; padding:8px; box-shadow:0 6px 0 #4a2106; width:88%; max-width:225px;">
+              <svg viewBox="0 0 210 155" style="width:100%; height:auto;">
+                <polygon points="45,22 45,125 175,125" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+                <polyline points="45,109 61,109 61,125" fill="none" stroke="#ffffff" stroke-width="3"/>
+                <path d="M140,125 A35,35 0 0,1 146,105" fill="none" stroke="#ffd166" stroke-width="3"/>
+                <text x="122" y="117" fill="#ffd166" font-family="Trebuchet MS" font-weight="bold" font-size="18">θ</text>
+                <text x="38" y="18" fill="#ffffff" font-family="Trebuchet MS" font-weight="bold" font-size="18">A</text>
+                <text x="182" y="132" fill="#ffffff" font-family="Trebuchet MS" font-weight="bold" font-size="18">B</text>
+                <text x="24" y="132" fill="#ffffff" font-family="Trebuchet MS" font-weight="bold" font-size="18">C</text>
+                <text x="24" y="80" fill="#90e0ef" font-family="Trebuchet MS" font-weight="bold" font-size="17">a</text>
+                <text x="108" y="146" fill="#90e0ef" font-family="Trebuchet MS" font-weight="bold" font-size="17">b</text>
+              </svg>
+            </div>
+
+            <!-- Maskot Penggaris Segitiga Kuning Lucu + Tunggul Kayu -->
+            <div class="mascot-bounce" style="width:92%; max-width:235px; display:flex; flex-direction:column; align-items:center;">
+              <svg viewBox="0 0 240 245" style="width:100%; height:auto;">
+                <!-- Tunggul Kayu -->
+                <ellipse cx="120" cy="212" rx="74" ry="22" fill="#a45a24" stroke="#4a2106" stroke-width="4"/>
+                <path d="M46,212 L46,238 Q120,252 194,238 L194,212 Z" fill="#7f4f24" stroke="#4a2106" stroke-width="4"/>
+                <!-- Kaki & Sepatu Oranye -->
+                <line x1="98" y1="175" x2="98" y2="202" stroke="#4a2106" stroke-width="5"/>
+                <line x1="142" y1="175" x2="142" y2="202" stroke="#4a2106" stroke-width="5"/>
+                <rect x="74" y="196" width="36" height="16" rx="8" fill="#fb5607" stroke="#4a2106" stroke-width="3.5"/>
+                <rect x="130" y="196" width="36" height="16" rx="8" fill="#fb5607" stroke="#4a2106" stroke-width="3.5"/>
+                <!-- Badan Penggaris Segitiga Kuning -->
+                <polygon points="118,16 42,178 196,178" fill="#ffd60a" stroke="#4a2106" stroke-width="5" stroke-linejoin="round"/>
+                <!-- Lubang Segitiga Dalam -->
+                <polygon points="118,62 76,154 162,154" fill="#fff3b0" stroke="#e09f00" stroke-width="3" stroke-linejoin="round"/>
+                <!-- Garis Skala Penggaris -->
+                <g stroke="#4a2106" stroke-width="2.5">
+                  <line x1="65" y1="178" x2="65" y2="167"/>
+                  <line x1="85" y1="178" x2="85" y2="167"/>
+                  <line x1="105" y1="178" x2="105" y2="167"/>
+                  <line x1="125" y1="178" x2="125" y2="167"/>
+                  <line x1="145" y1="178" x2="145" y2="167"/>
+                  <line x1="165" y1="178" x2="165" y2="167"/>
+                </g>
+                <!-- Wajah Maskot Segitiga -->
+                <circle cx="102" cy="118" r="8" fill="#2b1808"/><circle cx="100" cy="115" r="3" fill="#fff"/>
+                <circle cx="136" cy="118" r="8" fill="#2b1808"/><circle cx="134" cy="115" r="3" fill="#fff"/>
+                <path d="M108,134 Q119,150 130,134 Z" fill="#e63946" stroke="#4a2106" stroke-width="3"/>
+                <!-- Dua Tangan Mengacungkan Jempol -->
+                <circle cx="38" cy="122" r="13" fill="#ffffff" stroke="#4a2106" stroke-width="3.5"/>
+                <rect x="33" y="102" width="9" height="14" rx="4" fill="#ffffff" stroke="#4a2106" stroke-width="3"/>
+                <circle cx="202" cy="122" r="13" fill="#ffffff" stroke="#4a2106" stroke-width="3.5"/>
+                <rect x="198" y="102" width="9" height="14" rx="4" fill="#ffffff" stroke="#4a2106" stroke-width="3"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SCREEN 2: DASHBOARD MENU UTAMA
+      ====================================================================== -->
+      <section id="screen-menu" class="screen" style="align-items:center; justify-content:space-between;">
+        <!-- Top Bar -->
+        <div style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+          <div class="cream-board" style="padding:8px 18px; display:flex; align-items:center; gap:10px;">
+            <span style="font-size:24px;">🎓</span>
+            <div>
+              <div class="font-display" style="font-size:clamp(14px, 1.4vw, 19px); color:#4a2106;">
+                Selamat Datang, <span id="menu-player-name" style="color:#0077b6;">Siswa</span>!
+              </div>
+              <div id="menu-player-class" style="font-size:12px; font-weight:800; color:#7f4f24;">
+                Kelas X / Fase E
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:10px;">
+            <button type="button" onclick="AudioFX.toggleMute()" class="btn-3d btn-wood audio-toggle-btn" style="padding:8px 16px; font-size:16px;">
+              <span class="audio-icon">🔊</span> <span>Audio</span>
+            </button>
+            <button type="button" onclick="switchScreen('screen-login')" class="btn-3d btn-red" style="padding:8px 16px; font-size:15px;">
+              ✏️ Ganti Pemain
+            </button>
+          </div>
+        </div>
+
+        <!-- Tengah: Papan Judul & 5 Tombol Navigasi Utama -->
+        <div style="display:flex; flex-direction:column; align-items:center; gap:clamp(12px, 1.8vh, 20px); width:100%;">
+          <div class="wood-panel" style="padding:12px 32px; text-align:center;">
+            <div class="font-display" style="color:#fff3b0; font-size:clamp(13px, 1.2vw, 16px);">
+              MATEMATIKA UMUM • KELAS X / FASE E
+            </div>
+            <h2 class="title-stroke-blue" style="font-size:clamp(24px, 2.8vw, 40px);">
+              Petualangan Trigonometri
+            </h2>
+          </div>
+
+          <!-- Tombol Utama Mulai Bermain -->
+          <button type="button" onclick="startGame()" class="btn-3d btn-orange" style="padding:14px 44px; font-size:clamp(20px, 2.2vw, 30px);">
+            <span>🚀</span> MULAI BERMAIN (8 RONDE)
+          </button>
+
+          <!-- 4 Tombol Modul Pendukung -->
+          <div class="menu-grid">
+            <button type="button" onclick="openInfoModal('cptp')" class="btn-3d btn-wood" style="padding:14px 20px; font-size:clamp(16px, 1.5vw, 21px);">
+              <span>🎯</span> Pendahuluan &amp; CP-TP
+            </button>
+            <button type="button" onclick="openInfoModal('guide')" class="btn-3d btn-wood" style="padding:14px 20px; font-size:clamp(16px, 1.5vw, 21px);">
+              <span>🕹️</span> Petunjuk Permainan
+            </button>
+            <button type="button" onclick="openInfoModal('material')" class="btn-3d btn-blue" style="padding:14px 20px; font-size:clamp(16px, 1.5vw, 21px);">
+              <span>📘</span> Materi Pembelajaran
+            </button>
+            <button type="button" onclick="openInfoModal('dev')" class="btn-3d btn-wood" style="padding:14px 20px; font-size:clamp(16px, 1.5vw, 21px);">
+              <span>👩‍🏫</span> Info Pengembang
+            </button>
+          </div>
+        </div>
+
+        <!-- Footer Info -->
+        <div class="cream-board" style="padding:6px 20px; font-size:clamp(11px, 1.1vw, 14px); font-weight:800; color:#4a2106;">
+          Dibuat oleh <strong>Arnida Marsuki, S.Pd., M.Pd.</strong> • Guru Matematika SMAN 13 Pangkajene dan Kepulauan
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SCREEN 3: GAME ARENA 16:9 (8 RONDE KINESTETIK)
+      ====================================================================== -->
+      <section id="screen-game" class="screen">
+        <!-- Header Status (HUD) -->
+        <header class="hud-bar">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span style="font-size:22px;">🧑‍🎓</span>
+            <div>
+              <div id="hud-player" class="font-display" style="font-size:clamp(13px, 1.25vw, 17px); color:#4a2106;">Pemain</div>
+              <div id="hud-round-badge" style="font-size:12px; font-weight:900; color:#0077b6;">Ronde 1 / 8</div>
+            </div>
+          </div>
+
+          <!-- Progress Bar Visual -->
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div class="progress-track">
+              <div id="hud-progress" class="progress-fill"></div>
+            </div>
+            <span id="hud-stars" style="font-size:clamp(15px, 1.5vw, 21px); letter-spacing:2px;">⭐ 0/8</span>
+          </div>
+
+          <!-- Skor & Kontrol -->
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div style="background:#ffbe0b; border:3px solid #4a2106; border-radius:999px; padding:4px 14px; font-family:var(--font-display); font-size:clamp(14px, 1.4vw, 19px);">
+              🏆 Skor: <span id="hud-score">0</span>
+            </div>
+            <button type="button" onclick="AudioFX.toggleMute()" class="btn-3d btn-wood audio-toggle-btn" style="padding:6px 12px; min-height:38px; font-size:15px;">
+              <span class="audio-icon">🔊</span>
+            </button>
+            <button type="button" onclick="switchScreen('screen-menu')" class="btn-3d btn-red" style="padding:6px 14px; min-height:38px; font-size:14px;">
+              🏠 Menu
+            </button>
+          </div>
+        </header>
+
+        <!-- Area Kerja Tantangan 16:9 -->
+        <main class="cream-board arena-workspace">
+          <!-- Judul & Instruksi Ronde -->
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; border-bottom:3px dashed #d4a373; padding-bottom:6px;">
+            <div>
+              <span id="round-tag" style="background:#0077b6; color:#fff; padding:3px 12px; border-radius:999px; font-size:12px; font-weight:900;">
+                RONDE 1
+              </span>
+              <h3 id="round-title" class="font-display" style="font-size:clamp(17px, 1.8vw, 25px); color:#2b1808; margin-top:3px;">
+                Judul Tantangan
+              </h3>
+            </div>
+            <p id="round-instruction" style="font-size:clamp(13px, 1.25vw, 16px); font-weight:700; color:#5c3114; max-width:560px;">
+              Instruksi tantangan.
+            </p>
+          </div>
+
+          <!-- Kontainer Dinamis Interaktif Tiap Ronde -->
+          <div id="round-stage" style="flex:1; display:flex; align-items:center; justify-content:center; width:100%; overflow:hidden; padding:6px 0;"></div>
+
+          <!-- Bar Umpan Balik Pedagogis & Tombol Ronde Berikutnya -->
+          <div id="round-feedback-bar" class="feedback-toast feedback-info">
+            <span id="feedback-text">💡 Seret (atau ketuk kartu lalu ketuk kotak tujuan) untuk menjawab!</span>
+            <button id="btn-next-round" type="button" onclick="nextRound()" class="btn-3d btn-green" style="display:none; padding:8px 22px; font-size:clamp(14px, 1.4vw, 18px); white-space:nowrap;">
+              Ronde Berikutnya ➔
+            </button>
+          </div>
+        </main>
+      </section>
+
+      <!-- =====================================================================
+           SCREEN 4: LAYAR RAPOR AKHIR & SELEBRASI KEMENANGAN
+      ====================================================================== -->
+      <section id="screen-result" class="screen" style="align-items:center; justify-content:center;">
+        <div class="cream-board" style="width:100%; max-width:740px; padding:clamp(16px, 2.5vw, 30px); text-align:center;">
+          <div style="font-size:clamp(36px, 4vw, 54px); margin-bottom:4px;">🎉🏆🎉</div>
+          <h2 class="title-stroke-blue" style="font-size:clamp(26px, 3vw, 42px); margin-bottom:6px;">
+            Petualangan Selesai!
+          </h2>
+          <p id="result-student-info" style="font-size:clamp(15px, 1.5vw, 20px); font-weight:800; color:#4a2106; margin-bottom:12px;">
+            Nama Siswa • Kelas
+          </p>
+
+          <!-- Bintang Predikat -->
+          <div id="result-stars-display" style="font-size:clamp(38px, 4.5vw, 60px); letter-spacing:8px; margin-bottom:8px;">
+            ⭐⭐⭐
+          </div>
+          <div id="result-predicate" class="font-display" style="font-size:clamp(18px, 1.9vw, 25px); color:#2d6a4f; margin-bottom:14px;">
+            Predikat: Master Trigonometri!
+          </div>
+
+          <!-- Ringkasan Skor & Kompetensi -->
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; background:#fff3cd; border:3px solid #6b350f; border-radius:18px; padding:12px; margin-bottom:16px;">
+            <div>
+              <div style="font-size:12px; font-weight:800; color:#7f4f24;">SKOR AKHIR</div>
+              <div id="result-score" class="font-display" style="font-size:clamp(22px, 2.4vw, 32px); color:#d90429;">0</div>
+            </div>
+            <div>
+              <div style="font-size:12px; font-weight:800; color:#7f4f24;">RONDE TUNTAS</div>
+              <div id="result-rounds" class="font-display" style="font-size:clamp(22px, 2.4vw, 32px); color:#0077b6;">8 / 8</div>
+            </div>
+            <div>
+              <div style="font-size:12px; font-weight:800; color:#7f4f24;">AKURASI TANPA SALAH</div>
+              <div id="result-flawless" class="font-display" style="font-size:clamp(22px, 2.4vw, 32px); color:#2d6a4f;">8 Ronde</div>
+            </div>
+          </div>
+
+          <div style="background:#e8f5e9; border:2.5px solid #2d6a4f; border-radius:14px; padding:10px 14px; font-size:clamp(12px, 1.2vw, 15px); font-weight:700; color:#1b4332; margin-bottom:18px;">
+            ✅ Kompetensi Tercapai: Identifikasi sisi segitiga siku-siku (DeMi-SaMi-DeSa), Tripel Pythagoras, nilai sudut istimewa, serta aplikasi trigonometri kontekstual.
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:14px;">
+            <button type="button" onclick="startGame()" class="btn-3d btn-green" style="padding:12px 28px; font-size:clamp(16px, 1.6vw, 21px);">
+              🔄 Main Lagi
+            </button>
+            <button type="button" onclick="switchScreen('screen-menu')" class="btn-3d btn-wood" style="padding:12px 28px; font-size:clamp(16px, 1.6vw, 21px);">
+              🏠 Kembali ke Menu
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           MODAL MODUL INFORMASI & PRE-GAME STUDY
+      ====================================================================== -->
+      <div id="info-modal" class="modal-backdrop" onclick="if(event.target===this) closeInfoModal()">
+        <div class="cream-board modal-window">
+          <div style="display:flex; align-items:center; justify-content:space-between; background:#e59849; border-bottom:4px solid #4a2106; padding:12px 20px;">
+            <h3 id="modal-title" class="font-display" style="font-size:clamp(18px, 2vw, 26px); color:#2b1808;">
+              Judul Modul
+            </h3>
+            <button type="button" onclick="closeInfoModal()" class="btn-3d btn-red" style="padding:6px 16px; min-height:40px; font-size:16px;">
+              ✖ Tutup
+            </button>
+          </div>
+          <div id="modal-content" class="modal-body-scroll"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. WEB AUDIO API SYNTHESIZER (TANPA FILE MP3/WAV EKSTERNAL)
+    ========================================================================= */
+    const AudioFX = (() => {
+      let ctx = null;
+      let muted = false;
+
+      function ensureCtx() {
+        if (!ctx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) ctx = new AudioContextClass();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume();
+        }
+      }
+
+      function playTone(freq, type, duration, delay = 0, gainVal = 0.16) {
+        if (muted) return;
+        ensureCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      return {
+        click() {
+          playTone(520, 'triangle', 0.09, 0, 0.14);
+        },
+        drop() {
+          playTone(660, 'sine', 0.12, 0, 0.15);
+          playTone(880, 'sine', 0.14, 0.06, 0.14);
+        },
+        correct() {
+          playTone(523.25, 'triangle', 0.16, 0, 0.18);    // C5
+          playTone(659.25, 'triangle', 0.16, 0.1, 0.18);  // E5
+          playTone(783.99, 'triangle', 0.22, 0.2, 0.2);   // G5
+          playTone(1046.5, 'sine', 0.32, 0.3, 0.22);      // C6
+        },
+        wrong() {
+          playTone(220, 'sawtooth', 0.18, 0, 0.15);
+          playTone(175, 'sawtooth', 0.25, 0.14, 0.15);
+        },
+        fanfare() {
+          const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+          const times = [0, 0.12, 0.24, 0.36, 0.54, 0.68];
+          notes.forEach((n, idx) => playTone(n, 'triangle', 0.25, times[idx], 0.2));
+        },
+        toggleMute() {
+          muted = !muted;
+          document.querySelectorAll('.audio-icon').forEach(el => {
+            el.textContent = muted ? '🔇' : '🔊';
+          });
+          if (!muted) this.click();
+        }
+      };
+    })();
+
+    /* =========================================================================
+       2. STATE PERMAINAN GLOBAL
+    ========================================================================= */
+    const GameState = {
+      playerName: 'Siswa Hebat',
+      playerClass: 'Kelas X / Fase E',
+      currentRoundIndex: 0,
+      score: 0,
+      starsEarned: 0,
+      flawlessRounds: 0,
+      currentRoundMistakes: 0,
+      roundCompleted: false,
+      selectedChip: null
+    };
+
+    /* =========================================================================
+       3. DATA 8 RONDE INTERAKTIF KINESTETIK (MURNI TANPA PILIHAN GANDA)
+    ========================================================================= */
+    const ROUNDS_DATA = [
+      // RONDE 1: Drag & Drop Identifikasi Sisi (Sudut theta di kanan bawah)
+      {
+        type: 'drag_drop',
+        tag: 'RONDE 1 • IDENTIFIKASI SISI',
+        title: 'Kenali Sisi Depan, Samping, dan Miring!',
+        instruction: 'Perhatikan posisi sudut acuan θ di pojok kanan bawah. Seret kartu nama sisi ke tiga kotak target yang tepat!',
+        hint: 'Sisi Miring (BC) selalu menghadap sudut siku-siku 90°. Sisi Depan (AB) berada tepat di seberang sudut θ!',
+        visualSVG: `
+          <svg viewBox="0 0 360 250" style="width:100%; max-width:340px; height:auto;">
+            <polygon points="85,35 85,200 295,200" fill="#caf0f8" stroke="#023e8a" stroke-width="5" stroke-linejoin="round"/>
+            <polyline points="85,176 109,176 109,200" fill="none" stroke="#023e8a" stroke-width="4"/>
+            <path d="M245,200 A50,50 0 0,1 255,170" fill="none" stroke="#d90429" stroke-width="4"/>
+            <text x="224" y="190" fill="#d90429" font-family="Trebuchet MS" font-weight="900" font-size="24">θ</text>
+            <text x="72" y="26" fill="#023e8a" font-family="Trebuchet MS" font-weight="900" font-size="20">B</text>
+            <text x="64" y="218" fill="#023e8a" font-family="Trebuchet MS" font-weight="900" font-size="20">A</text>
+            <text x="304" y="216" fill="#023e8a" font-family="Trebuchet MS" font-weight="900" font-size="20">C</text>
+            <text x="36" y="125" fill="#d90429" font-family="Trebuchet MS" font-weight="900" font-size="18">Sisi AB</text>
+            <text x="165" y="228" fill="#2d6a4f" font-family="Trebuchet MS" font-weight="900" font-size="18">Sisi AC</text>
+            <text x="200" y="105" fill="#7f4f24" font-family="Trebuchet MS" font-weight="900" font-size="18">Sisi BC</text>
+          </svg>
+        `,
+        targets: [
+          { id: 't1', label: 'Sisi AB (Tegak) =', accept: 'Sisi Depan' },
+          { id: 't2', label: 'Sisi AC (Alas) =', accept: 'Sisi Samping' },
+          { id: 't3', label: 'Sisi BC (Hipotenusa) =', accept: 'Sisi Miring' }
+        ],
+        chips: ['Sisi Depan', 'Sisi Samping', 'Sisi Miring']
+      },
+
+      // RONDE 2: Drag & Drop Identifikasi Sisi (Orientasi Diputar - Sudut theta di puncak atas)
+      {
+        type: 'drag_drop',
+        tag: 'RONDE 2 • ORIENTASI DIPUTAR',
+        title: 'Awas! Sudut Acuan θ Pindah ke Puncak Atas!',
+        instruction: 'Saat sudut θ berpindah ke puncak P, posisi sisi depan dan samping ikut berubah. Seret label sisi yang sesuai!',
+        hint: 'Lihat ke arah mana sudut θ di puncak P membuka! Sisi QR berada tepat di depan sudut θ, sedangkan PQ mengapit sudut θ.',
+        visualSVG: `
+          <svg viewBox="0 0 360 250" style="width:100%; max-width:340px; height:auto;">
+            <polygon points="85,35 85,200 295,200" fill="#fde4cf" stroke="#7f4f24" stroke-width="5" stroke-linejoin="round"/>
+            <polyline points="85,176 109,176 109,200" fill="none" stroke="#7f4f24" stroke-width="4"/>
+            <path d="M85,82 A46,46 0 0,0 120,63" fill="none" stroke="#d90429" stroke-width="4"/>
+            <text x="93" y="104" fill="#d90429" font-family="Trebuchet MS" font-weight="900" font-size="24">θ</text>
+            <text x="72" y="26" fill="#4a2106" font-family="Trebuchet MS" font-weight="900" font-size="20">P</text>
+            <text x="64" y="218" fill="#4a2106" font-family="Trebuchet MS" font-weight="900" font-size="20">Q</text>
+            <text x="304" y="216" fill="#4a2106" font-family="Trebuchet MS" font-weight="900" font-size="20">R</text>
+            <text x="34" y="125" fill="#2d6a4f" font-family="Trebuchet MS" font-weight="900" font-size="18">Sisi PQ</text>
+            <text x="165" y="228" fill="#d90429" font-family="Trebuchet MS" font-weight="900" font-size="18">Sisi QR</text>
+            <text x="200" y="105" fill="#0077b6" font-family="Trebuchet MS" font-weight="900" font-size="18">Sisi PR</text>
+          </svg>
+        `,
+        targets: [
+          { id: 't1', label: 'Sisi QR (Bawah) =', accept: 'Sisi Depan' },
+          { id: 't2', label: 'Sisi PQ (Kiri) =', accept: 'Sisi Samping' },
+          { id: 't3', label: 'Sisi PR (Miring) =', accept: 'Sisi Miring' }
+        ],
+        chips: ['Sisi Depan', 'Sisi Samping', 'Sisi Miring']
+      },
+
+      // RONDE 3: Drag & Drop Penyusun Rumus Dasar (DeMi - SaMi - DeSa)
+      {
+        type: 'formula_builder',
+        tag: 'RONDE 3 • PENYUSUN RUMUS',
+        title: 'Susun Rumus Dasar sin θ, cos θ, dan tan θ!',
+        instruction: 'Ingat jembatan keledai DeMi – SaMi – DeSa! Seret kartu sisi ke posisi Pembilang (Atas) dan Penyebut (Bawah).',
+        hint: 'sin θ = Depan / Miring (DeMi), cos θ = Samping / Miring (SaMi), dan tan θ = Depan / Samping (DeSa).',
+        formulas: [
+          { name: 'sin θ', numAccept: 'Depan', denAccept: 'Miring' },
+          { name: 'cos θ', numAccept: 'Samping', denAccept: 'Miring' },
+          { name: 'tan θ', numAccept: 'Depan', denAccept: 'Samping' }
+        ],
+        chips: ['Depan', 'Depan', 'Samping', 'Samping', 'Miring', 'Miring']
+      },
+
+      // RONDE 4: Drag & Drop Tripel Pythagoras 3-4-5
+      {
+        type: 'drag_drop',
+        tag: 'RONDE 4 • TRIPEL PYTHAGORAS 3-4-5',
+        title: 'Hitung Perbandingan Segitiga (3, 4, 5)!',
+        instruction: 'Dari sudut θ: sisi depan = 3, sisi samping = 4, dan sisi miring = 5. Seret pecahan yang tepat ke setiap kotak!',
+        hint: 'Gunakan rumus DeMi, SaMi, DeSa dengan Depan = 3, Samping = 4, dan Miring = 5.',
+        visualSVG: `
+          <svg viewBox="0 0 360 250" style="width:100%; max-width:340px; height:auto;">
+            <polygon points="85,35 85,200 295,200" fill="#d8f3dc" stroke="#1b4332" stroke-width="5" stroke-linejoin="round"/>
+            <polyline points="85,176 109,176 109,200" fill="none" stroke="#1b4332" stroke-width="4"/>
+            <path d="M245,200 A50,50 0 0,1 255,170" fill="none" stroke="#d90429" stroke-width="4"/>
+            <text x="224" y="190" fill="#d90429" font-family="Trebuchet MS" font-weight="900" font-size="24">θ</text>
+            <text x="54" y="125" fill="#1b4332" font-family="Trebuchet MS" font-weight="900" font-size="26">3</text>
+            <text x="182" y="230" fill="#1b4332" font-family="Trebuchet MS" font-weight="900" font-size="26">4</text>
+            <text x="202" y="106" fill="#1b4332" font-family="Trebuchet MS" font-weight="900" font-size="26">5</text>
+          </svg>
+        `,
+        targets: [
+          { id: 't1', label: 'sin θ =', accept: '3 / 5' },
+          { id: 't2', label: 'cos θ =', accept: '4 / 5' },
+          { id: 't3', label: 'tan θ =', accept: '3 / 4' }
+        ],
+        chips: ['3 / 5', '4 / 5', '3 / 4', '4 / 3']
+      },
+
+      // RONDE 5: Line Matching Sudut Istimewa
+      {
+        type: 'line_matching',
+        tag: 'RONDE 5 • HUBUNGKAN GARIS SUDUT ISTIMEWA',
+        title: 'Tarik Garis Pasangan Nilai Sudut Istimewa!',
+        instruction: 'Ketuk atau seret garis dari ekspresi trigonometri di KIRI ke nilai eksak sudut istimewa yang sesuai di KANAN!',
+        hint: 'Ingat tabel sudut istimewa: sin 30° = 1/2, cos 30° = 1/2 √3, tan 45° = 1, dan sin 60° = 1/2 √3.',
+        pairs: [
+          { id: 'm1', left: 'sin 30°', right: '1/2' },
+          { id: 'm2', left: 'tan 45°', right: '1' },
+          { id: 'm3', left: 'cos 45°', right: '1/2 √2' },
+          { id: 'm4', left: 'sin 60°', right: '1/2 √3' }
+        ]
+      },
+
+      // RONDE 6: Drag & Drop Tripel Pythagoras 5-12-13 (Sisi Miring Dicari Terlebih Dahulu)
+      {
+        type: 'drag_drop',
+        tag: 'RONDE 6 • TRIPEL PYTHAGORAS 5-12-13',
+        title: 'Temukan Sisi Miring Lalu Tentukan Nilainya!',
+        instruction: 'Diketahui sisi tegak (depan) = 12 dan alas (samping) = 5. Hitung sisi miring dengan Pythagoras (√(12² + 5²)), lalu seret jawaban!',
+        hint: 'Sisi miring = √(144 + 25) = √169 = 13. Maka sin α = 12/13 dan cos α = 5/13!',
+        visualSVG: `
+          <svg viewBox="0 0 360 250" style="width:100%; max-width:340px; height:auto;">
+            <polygon points="85,35 85,200 295,200" fill="#ffccd5" stroke="#800f2f" stroke-width="5" stroke-linejoin="round"/>
+            <polyline points="85,176 109,176 109,200" fill="none" stroke="#800f2f" stroke-width="4"/>
+            <path d="M245,200 A50,50 0 0,1 255,170" fill="none" stroke="#0077b6" stroke-width="4"/>
+            <text x="224" y="190" fill="#0077b6" font-family="Trebuchet MS" font-weight="900" font-size="24">α</text>
+            <text x="44" y="125" fill="#800f2f" font-family="Trebuchet MS" font-weight="900" font-size="24">12</text>
+            <text x="182" y="230" fill="#800f2f" font-family="Trebuchet MS" font-weight="900" font-size="24">5</text>
+            <text x="198" y="104" fill="#d90429" font-family="Trebuchet MS" font-weight="900" font-size="24">c = ?</text>
+          </svg>
+        `,
+        targets: [
+          { id: 't1', label: 'Panjang Sisi Miring (c) =', accept: '13' },
+          { id: 't2', label: 'Nilai sin α =', accept: '12 / 13' },
+          { id: 't3', label: 'Nilai cos α =', accept: '5 / 13' }
+        ],
+        chips: ['13', '12 / 13', '5 / 13', '12 / 5']
+      },
+
+      // RONDE 7: Aplikasi Kontekstual - Mengukur Tinggi Tiang Bendera (Termasuk Tinggi Pengamat 1,5 m)
+      {
+        type: 'drag_drop',
+        tag: 'RONDE 7 • APLIKASI KONTEKSTUAL',
+        title: 'Hitung Tinggi Total Tiang Bendera Sekolah!',
+        instruction: 'Pengamat setinggi 1,5 m berdiri 10 m dari tiang bendera dan melihat puncak tiang dengan sudut elevasi 45°. Seret balok jawaban!',
+        hint: 'Tinggi bagian atas (x) = jarak × tan 45° = 10 × 1 = 10 m. Tinggi total tiang = 10 m + tinggi pengamat (1,5 m) = 11,5 m!',
+        visualSVG: `
+          <svg viewBox="0 0 380 250" style="width:100%; max-width:360px; height:auto;">
+            <!-- Tanah -->
+            <line x1="15" y1="215" x2="365" y2="215" stroke="#2d6a4f" stroke-width="6" stroke-linecap="round"/>
+            <!-- Tiang Bendera -->
+            <line x1="75" y1="25" x2="75" y2="215" stroke="#4a2106" stroke-width="6"/>
+            <polygon points="78,27 140,42 78,57" fill="#e63946"/>
+            <!-- Pengamat (tinggi 1,5 m) -->
+            <circle cx="290" cy="162" r="10" fill="#ffb703" stroke="#4a2106" stroke-width="3"/>
+            <line x1="290" y1="172" x2="290" y2="215" stroke="#0077b6" stroke-width="5"/>
+            <!-- Garis Mendatar Mata & Garis Pandang Elevasi 45° -->
+            <line x1="75" y1="165" x2="290" y2="165" stroke="#0077b6" stroke-width="3" stroke-dasharray="6,5"/>
+            <line x1="75" y1="28" x2="290" y2="165" stroke="#d90429" stroke-width="3.5"/>
+            <text x="225" y="156" fill="#d90429" font-family="Trebuchet MS" font-weight="900" font-size="16">45°</text>
+            <text x="155" y="184" fill="#0077b6" font-family="Trebuchet MS" font-weight="900" font-size="15">Jarak = 10 m</text>
+            <text x="302" y="196" fill="#4a2106" font-family="Trebuchet MS" font-weight="900" font-size="14">1,5 m</text>
+            <text x="24" y="102" fill="#d90429" font-family="Trebuchet MS" font-weight="900" font-size="16">x = ?</text>
+          </svg>
+        `,
+        targets: [
+          { id: 't1', label: 'Nilai tan 45° =', accept: '1' },
+          { id: 't2', label: 'Tinggi Atas (x = 10 × tan 45°) =', accept: '10 m' },
+          { id: 't3', label: 'Tinggi Total Tiang (x + 1,5 m) =', accept: '11,5 m' }
+        ],
+        chips: ['1', '10 m', '11,5 m', '8,5 m']
+      },
+
+      // RONDE 8: Maze / Labirin Trigonometri (D-Pad Virtual + Keyboard WASD/Arrow)
+      {
+        type: 'maze',
+        tag: 'RONDE 8 • LABIRIN TRIGONOMETRI',
+        title: 'Buka Gerbang Labirin Menuju Piala Kemenangan!',
+        instruction: 'Gerakkan karakter siswa dari START menuju FINISH! Buka 2 Gerbang Terkunci dengan memilih pernyataan trigonometri yang BENAR.',
+        hint: 'Gunakan tombol D-Pad di layar sentuh atau tombol Panah / WASD pada keyboard. Pilih kunci pernyataan yang benar di panel kanan!'
+      }
+    ];
+
+    /* =========================================================================
+       4. NAVIGASI LAYAR & MODUL INFORMASI
+    ========================================================================= */
+    function switchScreen(screenId) {
+      AudioFX.click();
+      document.querySelectorAll('.screen').forEach(sc => sc.classList.remove('active'));
+      const target = document.getElementById(screenId);
+      if (target) target.classList.add('active');
+      if (screenId !== 'screen-result') stopConfetti();
+    }
+
+    function handleLogin(event) {
+      event.preventDefault();
+      const nameVal = document.getElementById('input-nama').value.trim();
+      const classVal = document.getElementById('input-kelas').value.trim();
+      if (!nameVal || !classVal) return;
+
+      GameState.playerName = nameVal;
+      GameState.playerClass = classVal;
+
+      document.getElementById('menu-player-name').textContent = GameState.playerName;
+      document.getElementById('menu-player-class').textContent = `Kelas / Absen: ${GameState.playerClass} • Matematika Umum`;
+      document.getElementById('hud-player').textContent = `${GameState.playerName} (${GameState.playerClass})`;
+
+      AudioFX.correct();
+      switchScreen('screen-menu');
+    }
+
+    function openInfoModal(type) {
+      AudioFX.click();
+      const modal = document.getElementById('info-modal');
+      const titleEl = document.getElementById('modal-title');
+      const contentEl = document.getElementById('modal-content');
+
+      if (type === 'cptp') {
+        titleEl.textContent = '🎯 Pendahuluan, Capaian & Tujuan Pembelajaran';
+        contentEl.innerHTML = `
+          <div style="display:grid; gap:14px;">
+            <div style="background:#e0f2fe; border:3px solid #0284c7; border-radius:16px; padding:14px;">
+              <h4 class="font-display" style="color:#0369a1; font-size:19px; margin-bottom:6px;">📘 Capaian Pembelajaran (CP) — Kelas X / Fase E</h4>
+              <p style="font-weight:700; line-height:1.5; color:#0c4a6e;">
+                Pada akhir Fase E, peserta didik dapat menyelesaikan permasalahan segitiga siku-siku yang melibatkan perbandingan trigonometri dan aplikasinya dalam kehidupan sehari-hari.
+              </p>
+            </div>
+            <div style="background:#dcfce7; border:3px solid #16a34a; border-radius:16px; padding:14px;">
+              <h4 class="font-display" style="color:#15803d; font-size:19px; margin-bottom:6px;">🎓 Tujuan Pembelajaran (TP)</h4>
+              <ol style="padding-left:20px; font-weight:700; line-height:1.6; color:#14532d;">
+                <li>Mengidentifikasi <strong>sisi depan</strong>, <strong>sisi samping</strong>, dan <strong>sisi miring</strong> pada segitiga siku-siku berdasarkan sudut acuan (θ).</li>
+                <li>Menentukan nilai perbandingan trigonometri dasar (<strong>sinus, cosinus, dan tangen</strong>) pada segitiga siku-siku.</li>
+                <li>Menentukan nilai perbandingan trigonometri pada <strong>sudut-sudut istimewa</strong> (0°, 30°, 45°, 60°, 90°).</li>
+                <li>Menyelesaikan masalah kontekstual sehari-hari menggunakan konsep perbandingan trigonometri.</li>
+              </ol>
+            </div>
+          </div>
+        `;
+      } else if (type === 'guide') {
+        titleEl.textContent = '🕹️ Petunjuk Permainan (Kinestetik & Layar Sentuh)';
+        contentEl.innerHTML = `
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:14px;">
+            <div style="background:#fff8e7; border:3px solid #b5651d; border-radius:16px; padding:14px; text-align:center;">
+              <div style="font-size:38px; margin-bottom:6px;">👆🎯</div>
+              <h4 class="font-display" style="color:#4a2106; font-size:18px; margin-bottom:6px;">1. Seret &amp; Lepas (Drag &amp; Drop)</h4>
+              <p style="font-weight:700; font-size:14px; color:#5c3114;">
+                Seret kartu jawaban ke kotak target yang sesuai, atau cukup <strong>ketuk kartu lalu ketuk kotak target</strong> di layar sentuh!
+              </p>
+            </div>
+            <div style="background:#fff8e7; border:3px solid #b5651d; border-radius:16px; padding:14px; text-align:center;">
+              <div style="font-size:38px; margin-bottom:6px;">🔗✨</div>
+              <h4 class="font-display" style="color:#4a2106; font-size:18px; margin-bottom:6px;">2. Hubungkan Pasangan</h4>
+              <p style="font-weight:700; font-size:14px; color:#5c3114;">
+                Pada ronde mencocokkan sudut istimewa, ketuk kotak kiri lalu ketuk pasangan nilainya di kanan untuk menarik garis penghubung.
+              </p>
+            </div>
+            <div style="background:#fff8e7; border:3px solid #b5651d; border-radius:16px; padding:14px; text-align:center;">
+              <div style="font-size:38px; margin-bottom:6px;">🧭⌨️</div>
+              <h4 class="font-display" style="color:#4a2106; font-size:18px; margin-bottom:6px;">3. Labirin D-Pad &amp; Keyboard</h4>
+              <p style="font-weight:700; font-size:14px; color:#5c3114;">
+                Pada ronde labirin, gunakan tombol panah <strong>D-Pad virtual</strong> di layar atau tombol <strong>Panah / WASD</strong> untuk membuka gerbang kunci!
+              </p>
+            </div>
+          </div>
+        `;
+      } else if (type === 'material') {
+        titleEl.textContent = '📘 Rangkuman Materi: Perbandingan Trigonometri';
+        contentEl.innerHTML = `
+          <div style="display:grid; gap:14px;">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px;">
+              <div style="background:#fef3c7; border:3px solid #d97706; border-radius:16px; padding:12px;">
+                <h4 class="font-display" style="color:#92400e; font-size:18px; margin-bottom:6px;">1. Rumus DeMi – SaMi – DeSa</h4>
+                <ul style="padding-left:18px; font-weight:800; line-height:1.65; color:#451a03;">
+                  <li><strong>sin θ</strong> = Sisi <u>De</u>pan / Sisi <u>Mi</u>ring (<strong>DeMi</strong>)</li>
+                  <li><strong>cos θ</strong> = Sisi <u>Sa</u>mping / Sisi <u>Mi</u>ring (<strong>SaMi</strong>)</li>
+                  <li><strong>tan θ</strong> = Sisi <u>De</u>pan / Sisi <u>Sa</u>mping (<strong>DeSa</strong>)</li>
+                </ul>
+              </div>
+              <div style="background:#e0f2fe; border:3px solid #0284c7; border-radius:16px; padding:12px;">
+                <h4 class="font-display" style="color:#075985; font-size:18px; margin-bottom:6px;">2. Teorema &amp; Tripel Pythagoras</h4>
+                <p style="font-weight:700; line-height:1.5; color:#0c4a6e;">
+                  Pada segitiga siku-siku berlaku <strong>c² = a² + b²</strong> (c = sisi miring).<br/>
+                  Tripel populer: <strong>(3, 4, 5)</strong>, <strong>(5, 12, 13)</strong>, <strong>(8, 15, 17)</strong>, <strong>(7, 24, 25)</strong>.
+                </p>
+              </div>
+            </div>
+
+            <div style="background:#ffffff; border:3px solid #4a2106; border-radius:16px; padding:12px;">
+              <h4 class="font-display" style="color:#4a2106; font-size:18px; margin-bottom:8px;">3. Tabel Nilai Sudut Istimewa</h4>
+              <table class="trig-table">
+                <thead>
+                  <tr>
+                    <th>Sudut (θ)</th>
+                    <th>0°</th>
+                    <th>30°</th>
+                    <th>45°</th>
+                    <th>60°</th>
+                    <th>90°</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>sin θ</strong></td>
+                    <td>0</td>
+                    <td>1/2</td>
+                    <td>1/2 √2</td>
+                    <td>1/2 √3</td>
+                    <td>1</td>
+                  </tr>
+                  <tr>
+                    <td><strong>cos θ</strong></td>
+                    <td>1</td>
+                    <td>1/2 √3</td>
+                    <td>1/2 √2</td>
+                    <td>1/2</td>
+                    <td>0</td>
+                  </tr>
+                  <tr>
+                    <td><strong>tan θ</strong></td>
+                    <td>0</td>
+                    <td>1/3 √3</td>
+                    <td>1</td>
+                    <td>√3</td>
+                    <td>Tak Terdefinisi</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (type === 'dev') {
+        titleEl.textContent = '👩‍🏫 Profil Pengembang Media Pembelajaran';
+        contentEl.innerHTML = `
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:20px; background:#fff8e7; border:3px solid #6b350f; border-radius:18px; padding:18px;">
+            <div style="width:92px; height:92px; border-radius:50%; background:linear-gradient(135deg,#ffd60a,#fb8500); border:4px solid #4a2106; display:flex; align-items:center; justify-content:center; font-size:48px; flex-shrink:0;">
+              👩‍🏫
+            </div>
+            <div style="flex:1; min-width:240px;">
+              <div style="display:inline-block; background:#2d6a4f; color:#fff; padding:3px 12px; border-radius:999px; font-size:12px; font-weight:900; margin-bottom:6px;">
+                PENGEMBANG &amp; PENDIDIK
+              </div>
+              <h4 class="font-display" style="font-size:24px; color:#2b1808; margin-bottom:4px;">
+                Arnida Marsuki, S.Pd., M.Pd.
+              </h4>
+              <p style="font-weight:800; color:#0077b6; font-size:16px; margin-bottom:6px;">
+                Guru Mata Pelajaran Matematika Umum
+              </p>
+              <p style="font-weight:700; color:#5c3114; font-size:15px;">
+                🏫 Instansi: <strong>SMAN 13 Pangkajene dan Kepulauan</strong><br/>
+                📐 Jenjang: Kelas X / Fase E (Kurikulum Merdeka)
+              </p>
+            </div>
+          </div>
+        `;
+      }
+
+      modal.classList.add('open');
+    }
+
+    function closeInfoModal() {
+      AudioFX.click();
+      document.getElementById('info-modal').classList.remove('open');
+    }
+
+    /* =========================================================================
+       5. ENGINE PERMAINAN 8 RONDE KINESTETIK
+    ========================================================================= */
+    function startGame() {
+      GameState.currentRoundIndex = 0;
+      GameState.score = 0;
+      GameState.starsEarned = 0;
+      GameState.flawlessRounds = 0;
+      switchScreen('screen-game');
+      loadRound(0);
+    }
+
+    function updateHUD() {
+      const total = ROUNDS_DATA.length;
+      const num = GameState.currentRoundIndex + 1;
+      document.getElementById('hud-round-badge').textContent = `Ronde ${num} / ${total}`;
+      document.getElementById('hud-progress').style.width = `${(num / total) * 100}%`;
+      document.getElementById('hud-stars').textContent = `⭐ ${GameState.starsEarned}/${total}`;
+      document.getElementById('hud-score').textContent = GameState.score;
+    }
+
+    function setFeedback(type, msg, showNext = false) {
+      const bar = document.getElementById('round-feedback-bar');
+      const txt = document.getElementById('feedback-text');
+      const btn = document.getElementById('btn-next-round');
+
+      bar.className = `feedback-toast feedback-${type}`;
+      txt.innerHTML = msg;
+      btn.style.display = showNext ? 'inline-flex' : 'none';
+      if (showNext) {
+        btn.innerHTML = GameState.currentRoundIndex === ROUNDS_DATA.length - 1
+          ? 'Lihat Rapor Akhir 🏆'
+          : 'Ronde Berikutnya ➔';
+      }
+    }
+
+    function completeCurrentRound() {
+      if (GameState.roundCompleted) return;
+      GameState.roundCompleted = true;
+      GameState.starsEarned += 1;
+      const bonus = GameState.currentRoundMistakes === 0 ? 25 : 0;
+      if (bonus > 0) GameState.flawlessRounds += 1;
+      GameState.score += (100 + bonus);
+      updateHUD();
+      AudioFX.correct();
+
+      const bonusText = bonus > 0 ? ' (+25 Bonus Tanpa Salah!)' : '';
+      setFeedback('success', `🎉 <strong>LUAR BIASA!</strong> Tantangan tuntas! Skor +${100 + bonus}${bonusText}`, true);
+    }
+
+    function triggerRoundError(targetEl, roundObj) {
+      GameState.currentRoundMistakes += 1;
+      AudioFX.wrong();
+      if (targetEl) {
+        targetEl.classList.remove('shake-anim');
+        void targetEl.offsetWidth;
+        targetEl.classList.add('shake-anim');
+      }
+      setFeedback('error', `❌ <strong>Belum tepat!</strong> Petunjuk: ${roundObj.hint}`, false);
+    }
+
+    function nextRound() {
+      AudioFX.click();
+      if (GameState.currentRoundIndex + 1 < ROUNDS_DATA.length) {
+        GameState.currentRoundIndex += 1;
+        loadRound(GameState.currentRoundIndex);
+      } else {
+        showFinalResult();
+      }
+    }
+
+    function loadRound(index) {
+      const round = ROUNDS_DATA[index];
+      GameState.currentRoundMistakes = 0;
+      GameState.roundCompleted = false;
+      GameState.selectedChip = null;
+
+      updateHUD();
+      document.getElementById('round-tag').textContent = round.tag;
+      document.getElementById('round-title').textContent = round.title;
+      document.getElementById('round-instruction').textContent = round.instruction;
+      setFeedback('info', '💡 <strong>Tips:</strong> Seret kartu jawaban ke kotak target (atau ketuk kartu lalu ketuk kotaknya).', false);
+
+      const stage = document.getElementById('round-stage');
+      stage.innerHTML = '';
+
+      if (round.type === 'drag_drop') {
+        renderDragDropRound(stage, round);
+      } else if (round.type === 'formula_builder') {
+        renderFormulaBuilderRound(stage, round);
+      } else if (round.type === 'line_matching') {
+        renderLineMatchingRound(stage, round);
+      } else if (round.type === 'maze') {
+        renderMazeRound(stage, round);
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       RENDERER A: DRAG & DROP DENGAN DIAGRAM SEGITIGA (RONDE 1, 2, 4, 6, 7)
+    ------------------------------------------------------------------------- */
+    function renderDragDropRound(stage, round) {
+      let solvedCount = 0;
+      const totalTargets = round.targets.length;
+
+      const wrapper = document.createElement('div');
+      wrapper.style.cssText = 'display:grid; grid-template-columns: 1fr 1.15fr; gap:16px; width:100%; height:100%; align-items:center;';
+
+      // Kiri: Diagram Visual Segitiga
+      const leftBox = document.createElement('div');
+      leftBox.style.cssText = 'background:#ffffff; border:3px solid #6b350f; border-radius:18px; padding:10px; display:flex; align-items:center; justify-content:center; height:100%;';
+      leftBox.innerHTML = round.visualSVG;
+
+      // Kanan: Target Dropzones + Kartu Jawaban
+      const rightBox = document.createElement('div');
+      rightBox.style.cssText = 'display:flex; flex-direction:column; justify-content:space-between; gap:10px; height:100%;';
+
+      const targetsList = document.createElement('div');
+      targetsList.style.cssText = 'display:flex; flex-direction:column; gap:8px;';
+
+      round.targets.forEach(t => {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:10px; background:#fff8e7; border:2.5px solid #c57427; border-radius:14px; padding:6px 12px;';
+
+        const lbl = document.createElement('span');
+        lbl.className = 'font-display';
+        lbl.style.cssText = 'font-size:clamp(14px, 1.35vw, 18px); color:#2b1808;';
+        lbl.textContent = t.label;
+
+        const dz = document.createElement('div');
+        dz.className = 'drop-zone';
+        dz.textContent = 'Taruh di sini';
+        dz.dataset.accept = t.accept;
+        dz.dataset.solved = 'false';
+
+        const handleAttempt = (val, chipEl) => {
+          if (dz.dataset.solved === 'true') return;
+          if (val === t.accept) {
+            dz.dataset.solved = 'true';
+            dz.textContent = `✔ ${val}`;
+            dz.classList.add('filled-correct');
+            if (chipEl) {
+              chipEl.classList.add('used');
+              chipEl.classList.remove('selected-tap');
+            }
+            GameState.selectedChip = null;
+            AudioFX.drop();
+            solvedCount += 1;
+            if (solvedCount === totalTargets) completeCurrentRound();
+          } else {
+            triggerRoundError(dz, round);
+          }
+        };
+
+        // HTML5 Drag & Drop Events
+        dz.addEventListener('dragover', e => {
+          e.preventDefault();
+          if (dz.dataset.solved !== 'true') dz.classList.add('drag-over');
+        });
+        dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+        dz.addEventListener('drop', e => {
+          e.preventDefault();
+          dz.classList.remove('drag-over');
+          const val = e.dataTransfer.getData('text/plain');
+          const chipId = e.dataTransfer.getData('chip-id');
+          handleAttempt(val, document.getElementById(chipId));
+        });
+
+        // Touch / Click Hybrid Support
+        dz.addEventListener('click', () => {
+          if (GameState.selectedChip) {
+            handleAttempt(GameState.selectedChip.dataset.value, GameState.selectedChip);
+          }
+        });
+
+        row.appendChild(lbl);
+        row.appendChild(dz);
+        targetsList.appendChild(row);
+      });
+
+      // Bank Kartu Pilihan
+      const chipsBank = document.createElement('div');
+      chipsBank.style.cssText = 'display:flex; flex-wrap:wrap; gap:10px; justify-content:center; background:#f4e4c1; border:3px solid #6b350f; border-radius:16px; padding:10px;';
+
+      const shuffled = [...round.chips].sort(() => Math.random() - 0.5);
+      shuffled.forEach((val, idx) => {
+        const chip = createInteractiveChip(val, `chip-r-${idx}`);
+        chipsBank.appendChild(chip);
+      });
+
+      rightBox.appendChild(targetsList);
+      rightBox.appendChild(chipsBank);
+      wrapper.appendChild(leftBox);
+      wrapper.appendChild(rightBox);
+      stage.appendChild(wrapper);
+    }
+
+    /* -------------------------------------------------------------------------
+       RENDERER B: PENYUSUN RUMUS PECAHAN (RONDE 3)
+    ------------------------------------------------------------------------- */
+    function renderFormulaBuilderRound(stage, round) {
+      let solvedSlots = 0;
+      const totalSlots = round.formulas.length * 2;
+
+      const container = document.createElement('div');
+      container.style.cssText = 'display:flex; flex-direction:column; justify-content:space-between; align-items:center; width:100%; height:100%; gap:12px;';
+
+      const cardsRow = document.createElement('div');
+      cardsRow.style.cssText = 'display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; width:100%; flex:1; align-items:center;';
+
+      round.formulas.forEach(f => {
+        const card = document.createElement('div');
+        card.style.cssText = 'background:#ffffff; border:3.5px solid #6b350f; border-radius:18px; padding:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; height:100%;';
+
+        const heading = document.createElement('div');
+        heading.className = 'font-display';
+        heading.style.cssText = 'font-size:clamp(20px, 2vw, 28px); color:#0077b6;';
+        heading.textContent = `${f.name} =`;
+
+        const createSlot = (acceptVal, placeholder) => {
+          const slot = document.createElement('div');
+          slot.className = 'drop-zone';
+          slot.style.width = '88%';
+          slot.textContent = placeholder;
+          slot.dataset.solved = 'false';
+
+          const checkSlot = (val, chipEl) => {
+            if (slot.dataset.solved === 'true') return;
+            if (val === acceptVal) {
+              slot.dataset.solved = 'true';
+              slot.textContent = `✔ ${val}`;
+              slot.classList.add('filled-correct');
+              if (chipEl) {
+                chipEl.classList.add('used');
+                chipEl.classList.remove('selected-tap');
+              }
+              GameState.selectedChip = null;
+              AudioFX.drop();
+              solvedSlots += 1;
+              if (solvedSlots === totalSlots) completeCurrentRound();
+            } else {
+              triggerRoundError(slot, round);
+            }
+          };
+
+          slot.addEventListener('dragover', e => {
+            e.preventDefault();
+            if (slot.dataset.solved !== 'true') slot.classList.add('drag-over');
+          });
+          slot.addEventListener('dragleave', () => slot.classList.remove('drag-over'));
+          slot.addEventListener('drop', e => {
+            e.preventDefault();
+            slot.classList.remove('drag-over');
+            const val = e.dataTransfer.getData('text/plain');
+            const chipId = e.dataTransfer.getData('chip-id');
+            checkSlot(val, document.getElementById(chipId));
+          });
+          slot.addEventListener('click', () => {
+            if (GameState.selectedChip) {
+              checkSlot(GameState.selectedChip.dataset.value, GameState.selectedChip);
+            }
+          });
+          return slot;
+        };
+
+        const numSlot = createSlot(f.numAccept, 'Pembilang');
+        const divider = document.createElement('div');
+        divider.style.cssText = 'width:85%; height:4px; background:#2b1808; border-radius:4px;';
+        const denSlot = createSlot(f.denAccept, 'Penyebut');
+
+        card.appendChild(heading);
+        card.appendChild(numSlot);
+        card.appendChild(divider);
+        card.appendChild(denSlot);
+        cardsRow.appendChild(card);
+      });
+
+      const bank = document.createElement('div');
+      bank.style.cssText = 'display:flex; flex-wrap:wrap; gap:10px; justify-content:center; background:#f4e4c1; border:3px solid #6b350f; border-radius:16px; padding:10px; width:100%;';
+      [...round.chips].sort(() => Math.random() - 0.5).forEach((val, idx) => {
+        bank.appendChild(createInteractiveChip(val, `fchip-${idx}`));
+      });
+
+      container.appendChild(cardsRow);
+      container.appendChild(bank);
+      stage.appendChild(container);
+    }
+
+    function createInteractiveChip(val, id) {
+      const chip = document.createElement('div');
+      chip.id = id;
+      chip.className = 'drag-chip';
+      chip.textContent = val;
+      chip.draggable = true;
+      chip.dataset.value = val;
+
+      chip.addEventListener('dragstart', e => {
+        e.dataTransfer.setData('text/plain', val);
+        e.dataTransfer.setData('chip-id', id);
+      });
+
+      chip.addEventListener('click', () => {
+        if (chip.classList.contains('used')) return;
+        AudioFX.click();
+        document.querySelectorAll('.drag-chip').forEach(c => c.classList.remove('selected-tap'));
+        if (GameState.selectedChip === chip) {
+          GameState.selectedChip = null;
+        } else {
+          chip.classList.add('selected-tap');
+          GameState.selectedChip = chip;
+        }
+      });
+
+      return chip;
+    }
+
+    /* -------------------------------------------------------------------------
+       RENDERER C: LINE MATCHING SUDUT ISTIMEWA (RONDE 5)
+    ------------------------------------------------------------------------- */
+    function renderLineMatchingRound(stage, round) {
+      setFeedback('info', '🔗 <strong>Cara Main:</strong> Ketuk satu ekspresi di <strong>KIRI</strong> lalu ketuk nilainya di <strong>KANAN</strong> untuk menghubungkan garis!', false);
+
+      let selectedLeft = null;
+      let matchedCount = 0;
+      const connectedPairs = [];
+
+      const board = document.createElement('div');
+      board.style.cssText = 'position:relative; display:flex; justify-content:space-between; align-items:center; width:100%; max-width:780px; height:100%; padding:6px 14px;';
+
+      const svgOverlay = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svgOverlay.style.cssText = 'position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1;';
+
+      const leftCol = document.createElement('div');
+      leftCol.style.cssText = 'display:flex; flex-direction:column; justify-content:space-around; height:100%; width:36%; z-index:2;';
+
+      const rightCol = document.createElement('div');
+      rightCol.style.cssText = 'display:flex; flex-direction:column; justify-content:space-around; height:100%; width:36%; z-index:2;';
+
+      function redrawLines() {
+        svgOverlay.innerHTML = '';
+        const boardRect = board.getBoundingClientRect();
+        connectedPairs.forEach(p => {
+          const r1 = p.leftDot.getBoundingClientRect();
+          const r2 = p.rightDot.getBoundingClientRect();
+          const x1 = r1.left + r1.width / 2 - boardRect.left;
+          const y1 = r1.top + r1.height / 2 - boardRect.top;
+          const x2 = r2.left + r2.width / 2 - boardRect.left;
+          const y2 = r2.top + r2.height / 2 - boardRect.top;
+
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', x1);
+          line.setAttribute('y1', y1);
+          line.setAttribute('x2', x2);
+          line.setAttribute('y2', y2);
+          line.setAttribute('stroke', '#2d6a4f');
+          line.setAttribute('stroke-width', '6');
+          line.setAttribute('stroke-linecap', 'round');
+          svgOverlay.appendChild(line);
+        });
+      }
+
+      round.pairs.forEach(item => {
+        const node = document.createElement('div');
+        node.className = 'match-node';
+        node.innerHTML = `<span>${item.left}</span><span class="anchor-dot"></span>`;
+        node.onclick = () => {
+          if (node.classList.contains('matched-node')) return;
+          AudioFX.click();
+          leftCol.querySelectorAll('.match-node').forEach(n => n.classList.remove('active-node'));
+          node.classList.add('active-node');
+          selectedLeft = { id: item.id, el: node, dot: node.querySelector('.anchor-dot') };
+        };
+        leftCol.appendChild(node);
+      });
+
+      const rightShuffled = [...round.pairs].sort(() => Math.random() - 0.5);
+      rightShuffled.forEach(item => {
+        const node = document.createElement('div');
+        node.className = 'match-node';
+        node.innerHTML = `<span class="anchor-dot"></span><span>${item.right}</span>`;
+        node.onclick = () => {
+          if (!selectedLeft || node.classList.contains('matched-node')) return;
+          if (selectedLeft.id === item.id) {
+            selectedLeft.el.classList.remove('active-node');
+            selectedLeft.el.classList.add('matched-node');
+            node.classList.add('matched-node');
+            connectedPairs.push({
+              leftDot: selectedLeft.dot,
+              rightDot: node.querySelector('.anchor-dot')
+            });
+            selectedLeft = null;
+            AudioFX.drop();
+            redrawLines();
+            matchedCount += 1;
+            if (matchedCount === round.pairs.length) completeCurrentRound();
+          } else {
+            triggerRoundError(node, round);
+          }
+        };
+        rightCol.appendChild(node);
+      });
+
+      board.appendChild(svgOverlay);
+      board.appendChild(leftCol);
+      board.appendChild(rightCol);
+      stage.appendChild(board);
+      window.addEventListener('resize', redrawLines, { once: true });
+    }
+
+    /* -------------------------------------------------------------------------
+       RENDERER D: MAZE / LABIRIN TRIGONOMETRI (RONDE 8)
+    ------------------------------------------------------------------------- */
+    let activeMazeKeyHandler = null;
+
+    function renderMazeRound(stage, round) {
+      setFeedback('info', '🧭 <strong>Navigasi:</strong> Gunakan tombol <strong>D-Pad</strong> di layar sentuh atau tombol <strong>Panah / WASD</strong> untuk menuju Piala Finish!', false);
+
+      // Peta 5 baris x 7 kolom: 0=jalan, 1=dinding, 2=gerbang1, 3=gerbang2, 4=finish
+      const map = [
+        [0, 0, 1, 0, 0, 0, 1],
+        [1, 0, 1, 0, 1, 0, 0],
+        [1, 0, 2, 0, 1, 1, 3],
+        [0, 0, 1, 0, 0, 0, 0],
+        [0, 1, 1, 1, 1, 1, 4]
+      ];
+
+      let playerPos = { r: 0, c: 0 };
+      let gate1Unlocked = false;
+      let gate2Unlocked = false;
+      let lockedGateNum = null;
+
+      const gatePuzzles = {
+        2: {
+          title: '🔒 Gerbang Pertama Terkunci!',
+          question: 'Diketahui sin θ = 3/5 pada segitiga siku-siku. Kunci manakah yang BENAR?',
+          options: ['cos θ = 4/5', 'cos θ = 3/4', 'tan θ = 5/3'],
+          correct: 'cos θ = 4/5'
+        },
+        3: {
+          title: '🔒 Gerbang Akhir Menuju Piala!',
+          question: 'Pilih pernyataan sudut istimewa yang bernilai BENAR untuk membuka gerbang!',
+          options: ['sin 30° + cos 60° = 1', 'tan 45° = 1/2', 'cos 30° = 1/2'],
+          correct: 'sin 30° + cos 60° = 1'
+        }
+      };
+
+      const layout = document.createElement('div');
+      layout.style.cssText = 'display:grid; grid-template-columns: 1.25fr 1fr; gap:16px; width:100%; height:100%; align-items:center;';
+
+      const mazeBoard = document.createElement('div');
+      mazeBoard.className = 'maze-board';
+
+      const controlSide = document.createElement('div');
+      controlSide.style.cssText = 'display:flex; flex-direction:column; justify-content:space-between; align-items:center; height:100%; gap:8px;';
+
+      const gateBox = document.createElement('div');
+      gateBox.style.cssText = 'width:100%; background:#fff8e7; border:3px solid #6b350f; border-radius:16px; padding:10px 12px; text-align:center;';
+      gateBox.innerHTML = `
+        <div class="font-display" style="color:#0077b6; font-size:16px;">🗺️ Misi Labirin Trigonometri</div>
+        <p style="font-size:13px; font-weight:700; color:#4a2106; margin-top:4px;">
+          Arahkan karakter 🧑‍🎓 melewati jalur menuju piala 🏆. Buka 2 gembok 🔒 di tengah jalan!
+        </p>
+      `;
+
+      function renderGrid() {
+        mazeBoard.innerHTML = '';
+        for (let r = 0; r < 5; r++) {
+          for (let c = 0; c < 7; c++) {
+            const cell = document.createElement('div');
+            const val = map[r][c];
+            cell.className = 'maze-cell';
+
+            if (val === 1) {
+              cell.classList.add('cell-wall');
+            } else if (val === 2) {
+              cell.classList.add('cell-gate');
+              if (gate1Unlocked) cell.classList.add('unlocked');
+              cell.textContent = gate1Unlocked ? '🔓' : '🔒';
+            } else if (val === 3) {
+              cell.classList.add('cell-gate');
+              if (gate2Unlocked) cell.classList.add('unlocked');
+              cell.textContent = gate2Unlocked ? '🔓' : '🔒';
+            } else if (val === 4) {
+              cell.classList.add('cell-finish');
+              cell.textContent = '🏆';
+            } else {
+              cell.classList.add('cell-path');
+              if (r === 0 && c === 0) cell.style.background = '#caf0f8';
+            }
+
+            if (playerPos.r === r && playerPos.c === c) {
+              cell.textContent = '🧑‍🎓';
+            }
+            mazeBoard.appendChild(cell);
+          }
+        }
+      }
+
+      function showGateChallenge(gateNum) {
+        lockedGateNum = gateNum;
+        const puz = gatePuzzles[gateNum];
+        AudioFX.wrong();
+        gateBox.innerHTML = `
+          <div class="font-display" style="color:#d90429; font-size:16px;">${puz.title}</div>
+          <p style="font-size:13px; font-weight:800; color:#2b1808; margin:4px 0 8px;">${puz.question}</p>
+          <div id="gate-key-buttons" style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px;"></div>
+        `;
+        const row = gateBox.querySelector('#gate-key-buttons');
+        puz.options.forEach(opt => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'btn-3d btn-blue';
+          b.style.cssText = 'padding:6px 14px; min-height:38px; font-size:14px;';
+          b.textContent = `🔑 ${opt}`;
+          b.onclick = () => {
+            if (opt === puz.correct) {
+              AudioFX.correct();
+              if (gateNum === 2) gate1Unlocked = true;
+              if (gateNum === 3) gate2Unlocked = true;
+              lockedGateNum = null;
+              gateBox.innerHTML = `
+                <div class="font-display" style="color:#2d6a4f; font-size:16px;">🔓 Gerbang Terbuka!</div>
+                <p style="font-size:13px; font-weight:700; color:#1b4332; margin-top:4px;">Hebat! Lanjutkan langkahmu menuju Piala Finish!</p>
+              `;
+              renderGrid();
+            } else {
+              triggerRoundError(gateBox, round);
+            }
+          };
+          row.appendChild(b);
+        });
+      }
+
+      function movePlayer(dr, dc) {
+        if (GameState.roundCompleted || lockedGateNum !== null) return;
+        const nr = playerPos.r + dr;
+        const nc = playerPos.c + dc;
+        if (nr < 0 || nr >= 5 || nc < 0 || nc >= 7) return;
+        const cellVal = map[nr][nc];
+        if (cellVal === 1) return;
+
+        if (cellVal === 2 && !gate1Unlocked) {
+          showGateChallenge(2);
+          return;
+        }
+        if (cellVal === 3 && !gate2Unlocked) {
+          showGateChallenge(3);
+          return;
+        }
+
+        playerPos = { r: nr, c: nc };
+        AudioFX.click();
+        renderGrid();
+
+        if (cellVal === 4) {
+          completeCurrentRound();
+        }
+      }
+
+      // D-Pad Virtual Touch-Friendly
+      const dpad = document.createElement('div');
+      dpad.className = 'dpad-grid';
+      const padButtons = [
+        { pos: '1 / 2', label: '▲', dr: -1, dc: 0 },
+        { pos: '2 / 1', label: '◀', dr: 0, dc: -1 },
+        { pos: '2 / 3', label: '▶', dr: 0, dc: 1 },
+        { pos: '3 / 2', label: '▼', dr: 1, dc: 0 }
+      ];
+      padButtons.forEach(pb => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dpad-btn';
+        btn.style.gridArea = pb.pos;
+        btn.textContent = pb.label;
+        btn.onclick = () => movePlayer(pb.dr, pb.dc);
+        dpad.appendChild(btn);
+      });
+
+      // Keyboard Support (Arrow Keys & WASD)
+      if (activeMazeKeyHandler) {
+        window.removeEventListener('keydown', activeMazeKeyHandler);
+      }
+      activeMazeKeyHandler = e => {
+        if (ROUNDS_DATA[GameState.currentRoundIndex]?.type !== 'maze') return;
+        const key = e.key.toLowerCase();
+        if (key === 'arrowup' || key === 'w') { e.preventDefault(); movePlayer(-1, 0); }
+        else if (key === 'arrowdown' || key === 's') { e.preventDefault(); movePlayer(1, 0); }
+        else if (key === 'arrowleft' || key === 'a') { e.preventDefault(); movePlayer(0, -1); }
+        else if (key === 'arrowright' || key === 'd') { e.preventDefault(); movePlayer(0, 1); }
+      };
+      window.addEventListener('keydown', activeMazeKeyHandler);
+
+      renderGrid();
+      controlSide.appendChild(gateBox);
+      controlSide.appendChild(dpad);
+      layout.appendChild(mazeBoard);
+      layout.appendChild(controlSide);
+      stage.appendChild(layout);
+    }
+
+    /* =========================================================================
+       6. LAYAR RAPOR AKHIR & ANIMASI KONFETI SELEBRASI
+    ========================================================================= */
+    function showFinalResult() {
+      switchScreen('screen-result');
+      AudioFX.fanfare();
+
+      document.getElementById('result-student-info').textContent =
+        `${GameState.playerName} • Kelas / Absen: ${GameState.playerClass}`;
+      document.getElementById('result-score').textContent = GameState.score;
+      document.getElementById('result-rounds').textContent = `${GameState.starsEarned} / ${ROUNDS_DATA.length}`;
+      document.getElementById('result-flawless').textContent = `${GameState.flawlessRounds} Ronde`;
+
+      let starsStr = '⭐⭐⭐';
+      let predText = 'Predikat: Juara Master Trigonometri!';
+      if (GameState.score < 700) {
+        starsStr = '⭐';
+        predText = 'Predikat: Penjelajah Trigonometri Pemula!';
+      } else if (GameState.score < 900) {
+        starsStr = '⭐⭐';
+        predText = 'Predikat: Ahli Segitiga Siku-Siku!';
+      }
+
+      document.getElementById('result-stars-display').textContent = starsStr;
+      document.getElementById('result-predicate').textContent = predText;
+      launchConfetti();
+    }
+
+    let confettiAnimId = null;
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+
+      const colors = ['#ffbe0b', '#fb5607', '#ff006e', '#3a86ff', '#38b000', '#ffd60a'];
+      const particles = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: Math.random() * 11 + 6,
+        h: Math.random() * 7 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: Math.random() * 3.5 + 2,
+        vx: (Math.random() - 0.5) * 2.5,
+        angle: Math.random() * 360
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.y += p.vy;
+          p.x += p.vx;
+          p.angle += 4;
+          if (p.y > canvas.height) {
+            p.y = -15;
+            p.x = Math.random() * canvas.width;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.angle * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        confettiAnimId = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    function stopConfetti() {
+      if (confettiAnimId) {
+        cancelAnimationFrame(confettiAnimId);
+        confettiAnimId = null;
+      }
+      const canvas = document.getElementById('confetti-canvas');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+  </script>
+</body>
+</html>
